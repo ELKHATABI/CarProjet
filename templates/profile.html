@@ -1,0 +1,335 @@
+{% extends 'partials\base.html' %}
+{% load static %}
+{% block content %}
+    <section class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('{% static 'images/bg_3.jpg' %}')" data-stellar-background-ratio="0.5">
+      <div class="overlay"></div>
+      <div class="container">
+        <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-start">
+          <div class="col-md-9 ftco-animate pb-5">
+          	<p class="breadcrumbs"><span class="mr-2"><a href="{% url 'home' %}">Home <i class="ion-ios-arrow-forward"></i></a></span> <span>Profil <i class="ion-ios-arrow-forward"></i></span></p>
+            <h1 class="mb-3 bread">Mon Profil</h1>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ftco-section bg-light">
+      <div class="container">
+        <div class="row">
+          <!-- Sidebar avec informations utilisateur -->
+          <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0">
+              <div class="card-body text-center">
+                <div class="mb-4">
+                  {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" alt="Photo de profil" 
+                         class="rounded-circle img-fluid" style="width: 120px; height: 120px; object-fit: cover;">
+                  {% else %}
+                    <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center" 
+                         style="width: 120px; height: 120px;">
+                      <i class="fa fa-user fa-3x text-white"></i>
+                    </div>
+                  {% endif %}
+                </div>
+                
+                <h5 class="card-title">{{ user.get_full_name|default:user.username }}</h5>
+                <p class="text-muted">{{ user.email }}</p>
+                
+                <div class="row text-center mt-4">
+                  <div class="col-6">
+                    <h6 class="text-primary">{{ user_reservations.count }}</h6>
+                    <small class="text-muted">Réservations</small>
+                  </div>
+                  <div class="col-6">
+                    <h6 class="text-success">{{ user.date_joined|date:"Y" }}</h6>
+                    <small class="text-muted">Membre depuis</small>
+                  </div>
+                </div>
+                
+                <hr>
+                
+                <div class="d-grid gap-2">
+                  <a href="{% url 'cars' %}" class="btn btn-outline-primary">
+                    <i class="fa fa-car mr-2"></i>Voir les véhicules
+                  </a>
+                  <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                    <i class="fa fa-sign-out mr-2"></i>Se déconnecter
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contenu principal -->
+          <div class="col-lg-8">
+            {% if messages %}
+              {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+
+            <!-- Formulaire de profil -->
+            <div class="card shadow-sm border-0 mb-4">
+              <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                  <i class="fa fa-edit mr-2"></i>Modifier mon profil
+                </h5>
+              </div>
+              <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                  {% csrf_token %}
+                  
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label">Prénom *</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                          <div class="invalid-feedback d-block">
+                            {% for error in form.first_name.errors %}
+                              {{ error }}
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label">Nom *</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                          <div class="invalid-feedback d-block">
+                            {% for error in form.last_name.errors %}
+                              {{ error }}
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="{{ form.email.id_for_label }}" class="form-label">Email *</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                      <div class="invalid-feedback d-block">
+                        {% for error in form.email.errors %}
+                          {{ error }}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="{{ form.phone.id_for_label }}" class="form-label">Téléphone</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                          <div class="invalid-feedback d-block">
+                            {% for error in form.phone.errors %}
+                              {{ error }}
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="{{ form.date_of_birth.id_for_label }}" class="form-label">Date de naissance</label>
+                        {{ form.date_of_birth }}
+                        {% if form.date_of_birth.errors %}
+                          <div class="invalid-feedback d-block">
+                            {% for error in form.date_of_birth.errors %}
+                              {{ error }}
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="{{ form.address.id_for_label }}" class="form-label">Adresse</label>
+                    {{ form.address }}
+                    {% if form.address.errors %}
+                      <div class="invalid-feedback d-block">
+                        {% for error in form.address.errors %}
+                          {{ error }}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="{{ form.city.id_for_label }}" class="form-label">Ville</label>
+                        {{ form.city }}
+                        {% if form.city.errors %}
+                          <div class="invalid-feedback d-block">
+                            {% for error in form.city.errors %}
+                              {{ error }}
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label for="{{ form.postal_code.id_for_label }}" class="form-label">Code postal</label>
+                        {{ form.postal_code }}
+                        {% if form.postal_code.errors %}
+                          <div class="invalid-feedback d-block">
+                            {% for error in form.postal_code.errors %}
+                              {{ error }}
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="{{ form.driving_license_number.id_for_label }}" class="form-label">Numéro de permis</label>
+                    {{ form.driving_license_number }}
+                    {% if form.driving_license_number.errors %}
+                      <div class="invalid-feedback d-block">
+                        {% for error in form.driving_license_number.errors %}
+                          {{ error }}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="{{ form.profile_picture.id_for_label }}" class="form-label">Photo de profil</label>
+                    {{ form.profile_picture }}
+                    {% if form.profile_picture.errors %}
+                      <div class="invalid-feedback d-block">
+                        {% for error in form.profile_picture.errors %}
+                          {{ error }}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fa fa-save mr-2"></i>Enregistrer les modifications
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Historique des réservations -->
+            {% if user_reservations %}
+              <div class="card shadow-sm border-0">
+                <div class="card-header bg-info text-white">
+                  <h5 class="mb-0">
+                    <i class="fa fa-history mr-2"></i>Mes dernières réservations
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div class="table-responsive">
+                    <table class="table table-hover">
+                      <thead>
+                        <tr>
+                          <th>Véhicule</th>
+                          <th>Date de début</th>
+                          <th>Date de fin</th>
+                          <th>Statut</th>
+                          <th>Montant</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for reservation in user_reservations %}
+                          <tr>
+                            <td>
+                              <div class="d-flex align-items-center">
+                                {% if reservation.vehicle.main_image %}
+                                  <img src="{{ reservation.vehicle.main_image.url }}" 
+                                       alt="{{ reservation.vehicle.full_name }}" 
+                                       class="rounded me-2" style="width: 40px; height: 30px; object-fit: cover;">
+                                {% endif %}
+                                <div>
+                                  <strong>{{ reservation.vehicle.full_name }}</strong>
+                                  <br>
+                                  <small class="text-muted">{{ reservation.vehicle.brand.name }}</small>
+                                </div>
+                              </div>
+                            </td>
+                            <td>{{ reservation.pickup_date|date:"d/m/Y" }}</td>
+                            <td>{{ reservation.return_date|date:"d/m/Y" }}</td>
+                            <td>
+                              {% if reservation.status == 'confirmee' %}
+                                <span class="badge bg-success">{{ reservation.get_status_display }}</span>
+                              {% elif reservation.status == 'en_attente' %}
+                                <span class="badge bg-warning text-dark">{{ reservation.get_status_display }}</span>
+                              {% elif reservation.status == 'annulee' %}
+                                <span class="badge bg-danger">{{ reservation.get_status_display }}</span>
+                              {% else %}
+                                <span class="badge bg-secondary">{{ reservation.get_status_display }}</span>
+                              {% endif %}
+                            </td>
+                            <td>{{ reservation.total_amount }} MAD</td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  <div class="text-center mt-3">
+                    <a href="#" class="btn btn-outline-info">
+                      <i class="fa fa-list mr-2"></i>Voir toutes mes réservations
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              <div class="card shadow-sm border-0">
+                <div class="card-body text-center py-5">
+                  <i class="fa fa-calendar-times fa-3x text-muted mb-3"></i>
+                  <h5 class="text-muted">Aucune réservation</h5>
+                  <p class="text-muted">Vous n'avez pas encore effectué de réservation.</p>
+                  <a href="{% url 'cars' %}" class="btn btn-primary">
+                    <i class="fa fa-car mr-2"></i>Louer un véhicule
+                  </a>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <style>
+      .card {
+        border-radius: 15px;
+        overflow: hidden;
+      }
+      
+      .card-header {
+        border-bottom: none;
+      }
+      
+      .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+      }
+      
+      .table th {
+        border-top: none;
+        font-weight: 600;
+        color: #495057;
+      }
+      
+      .badge {
+        font-size: 0.75em;
+      }
+    </style>
+{% endblock content %} 

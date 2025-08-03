@@ -1,0 +1,283 @@
+{% extends 'partials\base.html' %}
+{% load static %}
+{% block content %}
+    <section class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('{{ reservation.vehicle.main_image.url }}')" data-stellar-background-ratio="0.5">
+      <div class="overlay"></div>
+      <div class="container">
+        <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-start">
+          <div class="col-md-9 ftco-animate pb-5">
+          	<p class="breadcrumbs"><span class="mr-2"><a href="{% url 'home' %}">Home <i class="ion-ios-arrow-forward"></i></a></span> <span><a href="{% url 'reservation_list' %}">Mes Réservations <i class="ion-ios-arrow-forward"></i></a></span> <span>Détails <i class="ion-ios-arrow-forward"></i></span></p>
+            <h1 class="mb-3 bread">Détails de la réservation</h1>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ftco-section bg-light">
+      <div class="container">
+        <div class="row">
+          <!-- Détails de la réservation -->
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0" style="border-radius: 20px;">
+              <div class="card-header text-white" style="background: linear-gradient(135deg, #28a745, #20c997); border-radius: 20px 20px 0 0;">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h5 class="mb-0"><i class="fas fa-calendar-check mr-2"></i>Réservation {{ reservation.reservation_code }}</h5>
+                  <span class="badge badge-light">{{ reservation.get_status_display }}</span>
+                </div>
+              </div>
+              <div class="card-body">
+                
+                <!-- Informations du véhicule -->
+                <div class="row mb-4">
+                  <div class="col-md-4">
+                    <img src="{{ reservation.vehicle.main_image.url }}" class="img-fluid rounded" alt="{{ reservation.vehicle.full_name }}" style="border-radius: 15px;">
+                  </div>
+                  <div class="col-md-8">
+                    <h5>{{ reservation.vehicle.full_name }}</h5>
+                    <p class="text-muted">{{ reservation.vehicle.brand.name }} - {{ reservation.vehicle.year }}</p>
+                    <div class="row">
+                      <div class="col-6">
+                        <small class="text-muted d-block">
+                          <i class="fas fa-gas-pump mr-1"></i>{{ reservation.vehicle.get_fuel_type_display }}
+                        </small>
+                      </div>
+                      <div class="col-6">
+                        <small class="text-muted d-block">
+                          <i class="fas fa-cog mr-1"></i>{{ reservation.vehicle.get_transmission_display }}
+                        </small>
+                      </div>
+                    </div>
+                    <div class="row mt-2">
+                      <div class="col-6">
+                        <small class="text-muted d-block">
+                          <i class="fas fa-users mr-1"></i>{{ reservation.vehicle.seats }} places
+                        </small>
+                      </div>
+                      <div class="col-6">
+                        <small class="text-muted d-block">
+                          <i class="fas fa-calendar mr-1"></i>{{ reservation.vehicle.year }}
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Dates et lieux -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <h6><i class="fas fa-calendar mr-2"></i>Dates de réservation</h6>
+                    <div class="card bg-light" style="border-radius: 15px;">
+                      <div class="card-body">
+                        <div class="row">
+                          <div class="col-6">
+                            <small class="text-muted">Début</small><br>
+                            <strong>{{ reservation.start_date|date:"d/m/Y" }}</strong>
+                          </div>
+                          <div class="col-6">
+                            <small class="text-muted">Fin</small><br>
+                            <strong>{{ reservation.end_date|date:"d/m/Y" }}</strong>
+                          </div>
+                        </div>
+                        <hr>
+                        <div class="text-center">
+                          <span class="badge badge-success">{{ reservation.total_days }} jour(s)</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <h6><i class="fas fa-map-marker-alt mr-2"></i>Lieux</h6>
+                    <div class="card bg-light" style="border-radius: 15px;">
+                      <div class="card-body">
+                        <div class="mb-3">
+                          <small class="text-muted">Prise en charge</small><br>
+                          <strong>{{ reservation.pickup_location }}</strong>
+                        </div>
+                        <div>
+                          <small class="text-muted">Retour</small><br>
+                          <strong>{{ reservation.return_location }}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Options sélectionnées -->
+                {% if reservation.insurance or reservation.gps or reservation.additional_driver or reservation.child_seat %}
+                <div class="row mb-4">
+                  <div class="col-12">
+                    <h6><i class="fas fa-plus-circle mr-2"></i>Options sélectionnées</h6>
+                    <div class="card bg-light" style="border-radius: 15px;">
+                      <div class="card-body">
+                        <div class="row">
+                          {% if reservation.insurance %}
+                          <div class="col-md-6 mb-2">
+                            <i class="fas fa-shield-alt text-success mr-2"></i>
+                            <strong>Assurance supplémentaire</strong>
+                          </div>
+                          {% endif %}
+                          {% if reservation.gps %}
+                          <div class="col-md-6 mb-2">
+                            <i class="fas fa-map-marked-alt text-success mr-2"></i>
+                            <strong>GPS</strong>
+                          </div>
+                          {% endif %}
+                          {% if reservation.additional_driver %}
+                          <div class="col-md-6 mb-2">
+                            <i class="fas fa-user-plus text-success mr-2"></i>
+                            <strong>Conducteur supplémentaire</strong>
+                          </div>
+                          {% endif %}
+                          {% if reservation.child_seat %}
+                          <div class="col-md-6 mb-2">
+                            <i class="fas fa-baby text-success mr-2"></i>
+                            <strong>Siège enfant</strong>
+                          </div>
+                          {% endif %}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {% endif %}
+                
+                <!-- Informations personnelles -->
+                <div class="row mb-4">
+                  <div class="col-12">
+                    <h6><i class="fas fa-user mr-2"></i>Informations personnelles</h6>
+                    <div class="card bg-light" style="border-radius: 15px;">
+                      <div class="card-body">
+                        <div class="row">
+                          {% if reservation.driver_license %}
+                          <div class="col-md-6 mb-3">
+                            <small class="text-muted">Permis de conduire</small><br>
+                            <strong>{{ reservation.driver_license }}</strong>
+                          </div>
+                          {% endif %}
+                          {% if reservation.phone_number %}
+                          <div class="col-md-6 mb-3">
+                            <small class="text-muted">Téléphone</small><br>
+                            <strong>{{ reservation.phone_number }}</strong>
+                          </div>
+                          {% endif %}
+                        </div>
+                        {% if reservation.special_requests %}
+                        <div class="mt-3">
+                          <small class="text-muted">Demandes spéciales</small><br>
+                          <em>{{ reservation.special_requests }}</em>
+                        </div>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="text-center">
+                  <a href="{% url 'generate_pdf' reservation.id %}" class="btn btn-success mr-3" style="border-radius: 20px;">
+                    <i class="fas fa-download mr-2"></i>Télécharger le reçu
+                  </a>
+                  {% if reservation.status in 'pending,confirmed' %}
+                  <a href="{% url 'reservation_cancel' reservation.id %}" class="btn btn-outline-danger" style="border-radius: 20px;" 
+                     onclick="return confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')">
+                    <i class="fas fa-times mr-2"></i>Annuler
+                  </a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Résumé du prix -->
+          <div class="col-lg-4">
+            <div class="card shadow-sm border-0" style="border-radius: 20px;">
+              <div class="card-header text-white" style="background: linear-gradient(135deg, #28a745, #20c997); border-radius: 20px 20px 0 0;">
+                <h5 class="mb-0"><i class="fas fa-calculator mr-2"></i>Résumé du prix</h5>
+              </div>
+              <div class="card-body">
+                <div class="price-breakdown">
+                  <div class="row mb-3">
+                    <div class="col-8">Prix journalier</div>
+                    <div class="col-4 text-right">{{ reservation.daily_rate }} MAD</div>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="col-8">Durée ({{ reservation.total_days }} jour(s))</div>
+                    <div class="col-4 text-right">{{ reservation.total_days }} × {{ reservation.daily_rate }} MAD</div>
+                  </div>
+                  <hr>
+                  <div class="row mb-3">
+                    <div class="col-8"><strong>Sous-total</strong></div>
+                    <div class="col-4 text-right"><strong>{{ reservation.subtotal }} MAD</strong></div>
+                  </div>
+                  <div class="row mb-3">
+                    <div class="col-8">Taxe (20%)</div>
+                    <div class="col-4 text-right">{{ reservation.tax_amount }} MAD</div>
+                  </div>
+                  <hr>
+                  <div class="row mb-3">
+                    <div class="col-8"><strong class="text-success">Total</strong></div>
+                    <div class="col-4 text-right"><strong class="text-success h5">{{ reservation.total_amount }} MAD</strong></div>
+                  </div>
+                </div>
+                
+                <hr>
+                
+                <div class="alert alert-info" style="border-radius: 15px;">
+                  <h6><i class="fas fa-info-circle mr-2"></i>Statut du paiement</h6>
+                  <span class="badge badge-{% if reservation.payment_status == 'paid' %}success{% elif reservation.payment_status == 'pending' %}warning{% else %}danger{% endif %}">
+                    {{ reservation.get_payment_status_display }}
+                  </span>
+                </div>
+                
+                <div class="alert alert-warning" style="border-radius: 15px;">
+                  <h6><i class="fas fa-clock mr-2"></i>Informations importantes</h6>
+                  <ul class="mb-0 small">
+                    <li>Présentez ce reçu lors de la prise en charge</li>
+                    <li>Arrivez 15 minutes avant l'heure prévue</li>
+                    <li>Préparez votre permis de conduire</li>
+                    <li>Vérifiez l'état du véhicule avant départ</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Styles personnalisés -->
+    <style>
+      .price-breakdown {
+        font-size: 0.9rem;
+      }
+      
+      .price-breakdown .row {
+        margin-bottom: 0.5rem;
+      }
+      
+      .badge {
+        border-radius: 15px !important;
+        font-weight: 600;
+      }
+      
+      .badge-success {
+        background: linear-gradient(135deg, #28a745, #20c997) !important;
+        color: white !important;
+      }
+      
+      .badge-warning {
+        background: linear-gradient(135deg, #ffc107, #ffca2c) !important;
+        color: #212529 !important;
+      }
+      
+      .badge-danger {
+        background: linear-gradient(135deg, #dc3545, #e74c3c) !important;
+        color: white !important;
+      }
+      
+      .badge-light {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef) !important;
+        color: #212529 !important;
+      }
+    </style>
+{% endblock content %} 

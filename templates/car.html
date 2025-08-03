@@ -1,0 +1,461 @@
+{% extends 'partials\base.html' %}
+{% load static %}
+{% block content %}
+    <section class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('{% static 'images/bg_3.jpg' %}')" data-stellar-background-ratio="0.5">
+      <div class="overlay"></div>
+      <div class="container">
+        <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-start">
+          <div class="col-md-9 ftco-animate pb-5">
+          	<p class="breadcrumbs"><span class="mr-2"><a href="{% url 'home' %}">Home <i class="ion-ios-arrow-forward"></i></a></span> <span>Cars <i class="ion-ios-arrow-forward"></i></span></p>
+            <h1 class="mb-3 bread">Choisissez Votre Voiture</h1>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section de filtrage améliorée -->
+    <section class="ftco-section bg-light">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-12">
+            <div class="card shadow-sm border-0" style="border-radius: 20px;">
+              <div class="card-header text-white" style="background: linear-gradient(135deg, #28a745, #20c997); border-radius: 20px 20px 0 0;">
+                <h5 class="mb-0"><i class="fas fa-filter mr-2"></i>Filtres de recherche</h5>
+              </div>
+              <div class="card-body">
+                <!-- Filtres principaux -->
+                <form method="GET" action="{% url 'cars' %}" id="searchForm">
+                  <div class="row">
+                    <!-- Barre de recherche -->
+                    <div class="col-lg-3 col-md-6 mb-3">
+                      <label for="search" class="form-label text-muted small">Rechercher</label>
+                      <div class="input-group" style="border-radius: 20px; overflow: hidden;">
+                        <span class="input-group-text bg-white border-right-0" style="border-radius: 20px 0 0 20px;">
+                          <i class="fas fa-search text-success"></i>
+                        </span>
+                        <input type="text" name="search" id="search" class="form-control border-left-0" 
+                               placeholder="Modèle, marque..." value="{{ search_query }}" style="border-radius: 0 20px 20px 0;">
+                      </div>
+                    </div>
+                    
+                    <!-- Filtre par marque -->
+                    <div class="col-lg-2 col-md-6 mb-3">
+                      <label for="brand" class="form-label text-muted small">Marque</label>
+                      <select name="brand" id="brand" class="form-control" style="border-radius: 20px;">
+                        <option value="">Toutes les marques</option>
+                        {% for brand in brands %}
+                          <option value="{{ brand.id }}" {% if brand_filter == brand.id|stringformat:"s" %}selected{% endif %}>
+                            {{ brand.name }}
+                          </option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    
+                    <!-- Filtre par catégorie -->
+                    <div class="col-lg-2 col-md-6 mb-3">
+                      <label for="category" class="form-label text-muted small">Catégorie</label>
+                      <select name="category" id="category" class="form-control" style="border-radius: 20px;">
+                        <option value="">Toutes les catégories</option>
+                        {% for category in categories %}
+                          <option value="{{ category.id }}" {% if category_filter == category.id|stringformat:"s" %}selected{% endif %}>
+                            {{ category.name }}
+                          </option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    
+                    <!-- Filtre par prix minimum -->
+                    <div class="col-lg-2 col-md-6 mb-3">
+                      <label for="price_min" class="form-label text-muted small">Prix min (MAD)</label>
+                      <input type="number" name="price_min" id="price_min" class="form-control" 
+                             placeholder="0" value="{{ price_min }}" style="border-radius: 20px;">
+                    </div>
+                    
+                    <!-- Filtre par prix maximum -->
+                    <div class="col-lg-2 col-md-6 mb-3">
+                      <label for="price_max" class="form-label text-muted small">Prix max (MAD)</label>
+                      <input type="number" name="price_max" id="price_max" class="form-control" 
+                             placeholder="1000" value="{{ price_max }}" style="border-radius: 20px;">
+                    </div>
+                    
+                    <!-- Bouton de recherche -->
+                    <div class="col-lg-1 col-md-6 mb-3 d-flex align-items-end">
+                      <button type="submit" class="btn w-100" style="background: linear-gradient(135deg, #28a745, #20c997); border: none; border-radius: 20px; color: white;">
+                        <i class="fas fa-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </form>
+                
+                <!-- Filtres avancés -->
+                <div class="row mt-3">
+                  <div class="col-12">
+                    <button class="btn btn-outline-success btn-sm" type="button" 
+                            data-toggle="collapse" data-target="#advancedFilters" 
+                            aria-expanded="false" aria-controls="advancedFilters" style="border-radius: 20px;">
+                      <i class="fas fa-cog mr-1"></i>Filtres avancés
+                    </button>
+                    
+                    <div class="collapse mt-3" id="advancedFilters">
+                      <div class="card card-body bg-light" style="border-radius: 20px;">
+                        <form method="GET" action="{% url 'cars' %}" class="row">
+                          <!-- Préserver les filtres existants -->
+                          <input type="hidden" name="search" value="{{ search_query }}">
+                          <input type="hidden" name="brand" value="{{ brand_filter }}">
+                          <input type="hidden" name="category" value="{{ category_filter }}">
+                          <input type="hidden" name="price_min" value="{{ price_min }}">
+                          <input type="hidden" name="price_max" value="{{ price_max }}">
+                          
+                          <!-- Type de carburant -->
+                          <div class="col-md-4 mb-3">
+                            <label for="fuel_type" class="form-label text-muted small">Type de carburant</label>
+                            <select name="fuel_type" id="fuel_type" class="form-control" style="border-radius: 20px;">
+                              <option value="">Tous les carburants</option>
+                              {% for fuel_code, fuel_name in fuel_types %}
+                                <option value="{{ fuel_code }}" {% if fuel_type == fuel_code %}selected{% endif %}>
+                                  {{ fuel_name }}
+                                </option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                          
+                          <!-- Transmission -->
+                          <div class="col-md-4 mb-3">
+                            <label for="transmission" class="form-label text-muted small">Transmission</label>
+                            <select name="transmission" id="transmission" class="form-control" style="border-radius: 20px;">
+                              <option value="">Toutes les transmissions</option>
+                              {% for trans_code, trans_name in transmission_types %}
+                                <option value="{{ trans_code }}" {% if transmission == trans_code %}selected{% endif %}>
+                                  {{ trans_name }}
+                                </option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                          
+                          <!-- Boutons d'action -->
+                          <div class="col-md-4 mb-3 d-flex align-items-end">
+                            <div class="btn-group w-100" role="group">
+                              <button type="submit" class="btn" style="background: linear-gradient(135deg, #28a745, #20c997); border: none; color: white; border-radius: 20px 0 0 20px;">
+                                <i class="fas fa-check mr-1"></i>Appliquer
+                              </button>
+                              <a href="{% url 'cars' %}" class="btn btn-outline-danger" style="border-radius: 0 20px 20px 0;">
+                                <i class="fas fa-times mr-1"></i>Réinitialiser
+                              </a>
+                            </div>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section des véhicules -->
+    <section class="ftco-section bg-light">
+      <div class="container">
+        <!-- Résultats de recherche -->
+        {% if vehicles %}
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="d-flex justify-content-between align-items-center">
+                <h6 class="text-muted mb-0">
+                  <i class="fas fa-car mr-2"></i>{{ vehicles.paginator.count }} véhicule{{ vehicles.paginator.count|pluralize:"s" }} trouvé{{ vehicles.paginator.count|pluralize:"s" }}
+                </h6>
+                <div class="btn-group btn-group-sm" role="group">
+                  <button type="button" class="btn btn-outline-secondary active">
+                    <i class="fas fa-th-large"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary">
+                    <i class="fas fa-list"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+        
+        <div class="row">
+          {% if vehicles %}
+            {% for vehicle in vehicles %}
+              <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-0 hover-shadow">
+                  <div class="position-relative">
+                    <img src="{{ vehicle.main_image.url }}" class="card-img-top" alt="{{ vehicle.full_name }}" 
+                         style="height: 200px; object-fit: cover;">
+                    {% if vehicle.is_featured %}
+                      <div class="position-absolute" style="top: 10px; left: 10px;">
+                        <span class="badge badge-warning" style="font-size: 0.75rem; padding: 0.5rem 0.75rem;">
+                          <i class="fas fa-star mr-1"></i>Vedette
+                        </span>
+                      </div>
+                    {% endif %}
+                    <div class="position-absolute" style="top: 10px; right: 10px;">
+                      <span class="badge badge-success" style="font-size: 0.75rem; padding: 0.5rem 0.75rem;">
+                        {{ vehicle.get_status_display }}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">
+                      <a href="{% url 'car_detail' vehicle.id %}" class="text-decoration-none text-dark">
+                        {{ vehicle.full_name }}
+                      </a>
+                    </h5>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <span class="text-muted small">{{ vehicle.brand.name }}</span>
+                      <div class="text-right">
+                        <span class="h5 text-primary mb-0">{{ vehicle.daily_rate }} MAD</span>
+                        <small class="text-muted d-block">/jour</small>
+                      </div>
+                    </div>
+                    
+                    <!-- Caractéristiques rapides -->
+                    <div class="row mb-3">
+                      <div class="col-6">
+                        <small class="text-muted d-block">
+                          <i class="fas fa-gas-pump mr-1"></i>{{ vehicle.get_fuel_type_display }}
+                        </small>
+                      </div>
+                      <div class="col-6">
+                        <small class="text-muted d-block">
+                          <i class="fas fa-cog mr-1"></i>{{ vehicle.get_transmission_display }}
+                        </small>
+                      </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                      <div class="col-6">
+                        <small class="text-muted d-block">
+                          <i class="fas fa-users mr-1"></i>{{ vehicle.seats }} places
+                        </small>
+                      </div>
+                      <div class="col-6">
+                        <small class="text-muted d-block">
+                          <i class="fas fa-calendar mr-1"></i>{{ vehicle.year }}
+                        </small>
+                      </div>
+                    </div>
+                    
+                    <div class="mt-auto">
+                      <div class="btn-group w-100" role="group">
+                        {% if user.is_authenticated %}
+                          <a href="{% url 'reservation_create' vehicle.id %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-calendar-check mr-1"></i>Réserver
+                          </a>
+                        {% else %}
+                          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-sign-in-alt mr-1"></i>Se connecter
+                          </a>
+                        {% endif %}
+                        <a href="{% url 'car_detail' vehicle.id %}" class="btn btn-outline-secondary btn-sm">
+                          <i class="fas fa-info-circle mr-1"></i>Détails
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="col-12">
+              <div class="text-center py-5">
+                <div class="mb-4">
+                  <i class="fas fa-search fa-3x text-muted"></i>
+                </div>
+                <h4 class="text-muted">Aucun véhicule trouvé</h4>
+                <p class="text-muted">Aucun véhicule ne correspond à vos critères de recherche.</p>
+                <a href="{% url 'cars' %}" class="btn btn-primary">
+                  <i class="fas fa-refresh mr-1"></i>Voir tous les véhicules
+                </a>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+        
+        <!-- Pagination améliorée -->
+        {% if vehicles.has_other_pages %}
+          <div class="row mt-5">
+            <div class="col-12">
+              <nav aria-label="Navigation des pages">
+                <ul class="pagination justify-content-center">
+                  {% if vehicles.has_previous %}
+                    <li class="page-item">
+                      <a class="page-link" href="?page={{ vehicles.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.brand %}&brand={{ request.GET.brand }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.price_min %}&price_min={{ request.GET.price_min }}{% endif %}{% if request.GET.price_max %}&price_max={{ request.GET.price_max }}{% endif %}{% if request.GET.fuel_type %}&fuel_type={{ request.GET.fuel_type }}{% endif %}{% if request.GET.transmission %}&transmission={{ request.GET.transmission }}{% endif %}">
+                        <i class="fas fa-chevron-left"></i>
+                      </a>
+                    </li>
+                  {% endif %}
+                  
+                  {% for num in vehicles.paginator.page_range %}
+                    {% if vehicles.number == num %}
+                      <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                      </li>
+                    {% elif num > vehicles.number|add:'-3' and num < vehicles.number|add:'3' %}
+                      <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.brand %}&brand={{ request.GET.brand }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.price_min %}&price_min={{ request.GET.price_min }}{% endif %}{% if request.GET.price_max %}&price_max={{ request.GET.price_max }}{% endif %}{% if request.GET.fuel_type %}&fuel_type={{ request.GET.fuel_type }}{% endif %}{% if request.GET.transmission %}&transmission={{ request.GET.transmission }}{% endif %}">{{ num }}</a>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                  
+                  {% if vehicles.has_next %}
+                    <li class="page-item">
+                      <a class="page-link" href="?page={{ vehicles.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.brand %}&brand={{ request.GET.brand }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.price_min %}&price_min={{ request.GET.price_min }}{% endif %}{% if request.GET.price_max %}&price_max={{ request.GET.price_max }}{% endif %}{% if request.GET.fuel_type %}&fuel_type={{ request.GET.fuel_type }}{% endif %}{% if request.GET.transmission %}&transmission={{ request.GET.transmission }}{% endif %}">
+                        <i class="fas fa-chevron-right"></i>
+                      </a>
+                    </li>
+                  {% endif %}
+                </ul>
+              </nav>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+    
+    <!-- CSS personnalisé pour les effets hover et couleurs vertes -->
+    <style>
+      .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+        transition: all 0.3s ease;
+      }
+      
+      .card {
+        transition: all 0.3s ease;
+        border-radius: 20px !important;
+        overflow: hidden;
+      }
+      
+      .btn-group .btn {
+        border-radius: 0;
+      }
+      
+      .btn-group .btn:first-child {
+        border-top-left-radius: 20px;
+        border-bottom-left-radius: 20px;
+      }
+      
+      .btn-group .btn:last-child {
+        border-top-right-radius: 20px;
+        border-bottom-right-radius: 20px;
+      }
+      
+      .form-control:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
+      }
+      
+      .form-control {
+        border-radius: 20px !important;
+      }
+      
+      .input-group-text {
+        border-right: none;
+        border-radius: 20px 0 0 20px !important;
+      }
+      
+      .input-group .form-control {
+        border-left: none;
+        border-radius: 0 20px 20px 0 !important;
+      }
+      
+      .input-group .form-control:focus {
+        border-left: none;
+      }
+      
+      /* Styles pour les badges */
+      .badge {
+        border-radius: 15px !important;
+        font-weight: 600;
+      }
+      
+      .badge-warning {
+        background: linear-gradient(135deg, #ffc107, #ffca2c) !important;
+        color: #212529 !important;
+      }
+      
+      .badge-success {
+        background: linear-gradient(135deg, #28a745, #20c997) !important;
+        color: white !important;
+      }
+      
+      /* Styles pour les boutons verts */
+      .btn-success {
+        background: linear-gradient(135deg, #28a745, #20c997) !important;
+        border: none !important;
+        color: white !important;
+      }
+      
+      .btn-success:hover {
+        background: linear-gradient(135deg, #218838, #1e7e34) !important;
+        color: white !important;
+      }
+      
+      .btn-outline-success {
+        border-color: #28a745 !important;
+        color: #28a745 !important;
+      }
+      
+      .btn-outline-success:hover {
+        background-color: #28a745 !important;
+        color: white !important;
+      }
+      
+      /* Styles pour les cartes de filtrage */
+      .card-header {
+        background: linear-gradient(135deg, #28a745, #20c997) !important;
+        color: white !important;
+        border-radius: 20px 20px 0 0 !important;
+      }
+      
+      /* Styles pour les boutons de réservation */
+      .btn-primary {
+        background: linear-gradient(135deg, #28a745, #20c997) !important;
+        border: none !important;
+        color: white !important;
+      }
+      
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #218838, #1e7e34) !important;
+        color: white !important;
+      }
+      
+      .btn-outline-primary {
+        border-color: #28a745 !important;
+        color: #28a745 !important;
+      }
+      
+      .btn-outline-primary:hover {
+        background-color: #28a745 !important;
+        color: white !important;
+      }
+      
+      /* Styles pour les icônes vertes */
+      .text-success {
+        color: #28a745 !important;
+      }
+      
+      /* Styles pour les étiquettes de position */
+      .position-absolute {
+        z-index: 10;
+      }
+      
+      /* Styles pour améliorer l'apparence des cartes */
+      .card-img-top {
+        border-radius: 20px 20px 0 0 !important;
+      }
+      
+      .card-body {
+        border-radius: 0 0 20px 20px !important;
+      }
+    </style>
+    
+{% endblock content %}

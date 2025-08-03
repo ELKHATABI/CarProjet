@@ -1,0 +1,351 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <title>Cherkaoui - Location de Voitures au Maroc</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <link href="https://fonts.googleapis.com/css?family=Poppins:200,300,400,500,600,700,800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/open-iconic-bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animate.css' %}">
+    
+    <link rel="stylesheet" href="{% static 'css/owl.carousel.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/owl.theme.default.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/aos.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/ionicons.min.css' %}">
+
+    <link rel="stylesheet" href="{% static 'css/bootstrap-datepicker.css' %}">
+    <link rel="stylesheet" href="{% static 'css/jquery.timepicker.css' %}">
+
+    
+    <link rel="stylesheet" href="{% static 'css/flaticon.css' %}">
+    <link rel="stylesheet" href="{% static 'css/icomoon.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Styles personnalisés pour résoudre les conflits -->
+    <style>
+      /* Résolution des conflits entre Bootstrap 4 et 5 */
+      .ftco-animate {
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      
+      /* Assurer que les textes sont visibles */
+      .slider-text {
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      
+      .slider-text h1,
+      .slider-text p,
+      .slider-text .breadcrumbs {
+        opacity: 1 !important;
+        visibility: visible !important;
+        color: inherit !important;
+      }
+      
+      /* Corriger les animations */
+      .ftco-animate.ftco-animated {
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      
+      /* Assurer que les icônes sont visibles */
+      .icon,
+      .icon span {
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      
+      /* Corriger les marges Bootstrap 5 */
+      .me-2 { margin-right: 0.5rem !important; }
+      .me-1 { margin-right: 0.25rem !important; }
+      .ms-2 { margin-left: 0.5rem !important; }
+      .ms-1 { margin-left: 0.25rem !important; }
+      
+      /* Assurer que les formulaires Bootstrap 5 fonctionnent */
+      .form-select {
+        display: block;
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 6 7 7 7-7'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+      }
+      
+      .form-select:focus {
+        border-color: #86b7fe;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+      }
+      
+      /* Corriger les boutons Bootstrap 5 */
+      .btn-group .btn {
+        border-radius: 0;
+      }
+      
+      .btn-group .btn:first-child {
+        border-top-left-radius: 0.375rem;
+        border-bottom-left-radius: 0.375rem;
+      }
+      
+      .btn-group .btn:last-child {
+        border-top-right-radius: 0.375rem;
+        border-bottom-right-radius: 0.375rem;
+      }
+      
+      /* Assurer que les dropdowns fonctionnent */
+      .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 1000;
+        display: none;
+        min-width: 10rem;
+        padding: 0.5rem 0;
+        margin: 0.125rem 0 0;
+        font-size: 1rem;
+        color: #212529;
+        text-align: left;
+        list-style: none;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        border-radius: 0.375rem;
+      }
+      
+      .dropdown-menu.show {
+        display: block;
+      }
+      
+      /* Corriger les badges Bootstrap 5 */
+      .badge {
+        display: inline-block;
+        padding: 0.35em 0.65em;
+        font-size: 0.75em;
+        font-weight: 700;
+        line-height: 1;
+        color: #fff;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 0.375rem;
+      }
+      
+      .bg-primary { background-color: #0d6efd !important; }
+      .bg-success { background-color: #198754 !important; }
+      .bg-warning { background-color: #ffc107 !important; }
+      .bg-danger { background-color: #dc3545 !important; }
+      .bg-secondary { background-color: #6c757d !important; }
+      
+      /* Assurer que les cartes sont visibles */
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        word-wrap: break-word;
+        background-color: #fff;
+        background-clip: border-box;
+        border: 1px solid rgba(0, 0, 0, 0.125);
+        border-radius: 0.375rem;
+      }
+      
+      .card-header {
+        padding: 0.5rem 1rem;
+        margin-bottom: 0;
+        background-color: rgba(0, 0, 0, 0.03);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+      }
+      
+      .card-body {
+        flex: 1 1 auto;
+        padding: 1rem;
+      }
+      
+      /* Corriger les effets hover */
+      .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+        transition: all 0.3s ease;
+      }
+      
+      /* Assurer que les animations fonctionnent */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 40px, 0);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
+      }
+      
+      .ftco-animate.ftco-animated {
+        animation: fadeInUp 0.6s ease-out;
+      }
+    </style>
+  </head>
+  <body>
+    
+	  <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
+	    <div class="container">
+	      <a class="navbar-brand" href="{% url 'home' %}">Cherkaoui<span>Location</span></a>
+	      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
+	        <span class="oi oi-menu"></span> Menu
+	      </button>
+
+	      <div class="collapse navbar-collapse" id="ftco-nav">
+	        <ul class="navbar-nav ml-auto">
+	          <li class="nav-item active"><a href="{% url 'home' %}" class="nav-link">Accueil</a></li>
+	          <li class="nav-item"><a href="about.html" class="nav-link">À Propos</a></li>
+	          <li class="nav-item"><a href="services.html" class="nav-link">Services</a></li>
+	          <li class="nav-item"><a href="pricing.html" class="nav-link">Tarifs</a></li>
+	          <li class="nav-item"><a href="{% url 'cars' %}" class="nav-link">Véhicules</a></li>
+	          
+	          <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+	          
+	          <!-- Menu utilisateur -->
+	          <li class="nav-item dropdown">
+	            {% if user.is_authenticated %}
+	              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-expanded="false">
+	                <i class="fas fa-user"></i> {{ user.username }}
+	              </a>
+	              <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+	                <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user-edit"></i> Mon Profil</a></li>
+	                <li><hr class="dropdown-divider"></li>
+	                <li><a class="dropdown-item" href="{% url 'logoutProfile' %}"><i class="fas fa-sign-out-alt"></i> Se déconnecter</a></li>
+	              </ul>
+	            {% else %}
+	              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-expanded="false">
+	                <i class="fas fa-user"></i> Compte
+	              </a>
+	              <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+	                <li><a class="dropdown-item" href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Se connecter</a></li>
+	                <li><a class="dropdown-item" href="{% url 'register' %}"><i class="fas fa-user-plus"></i> S'inscrire</a></li>
+	              </ul>
+	            {% endif %}
+	          </li>
+	        </ul>
+	      </div>
+	    </div>
+	  </nav>
+    <!-- END nav -->
+    {% block content %}
+
+    {%  endblock content %}
+    <footer class="ftco-footer ftco-bg-dark ftco-section">
+        <div class="container">
+          <div class="row mb-5">
+            <div class="col-md">
+              <div class="ftco-footer-widget mb-4">
+                <h2 class="ftco-heading-2"><a href="#" class="logo">Cherkaoui<span>Location</span></a></h2>
+                <p>Votre partenaire de confiance pour la location de véhicules au Maroc. Nous vous proposons une large gamme de voitures pour tous vos déplacements, que ce soit pour un voyage d'affaires ou des vacances en famille.</p>
+                <ul class="ftco-footer-social list-unstyled float-md-left float-lft mt-5">
+                  <li class="ftco-animate"><a href="#"><span class="icon-twitter"></span></a></li>
+                  <li class="ftco-animate"><a href="#"><span class="icon-facebook"></span></a></li>
+                  <li class="ftco-animate"><a href="#"><span class="icon-instagram"></span></a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md">
+              <div class="ftco-footer-widget mb-4 ml-md-5">
+                <h2 class="ftco-heading-2">Informations</h2>
+                <ul class="list-unstyled">
+                  <li><a href="#" class="py-2 d-block">À Propos</a></li>
+                  <li><a href="#" class="py-2 d-block">Services</a></li>
+                  <li><a href="#" class="py-2 d-block">Conditions Générales</a></li>
+                  <li><a href="#" class="py-2 d-block">Garantie Prix</a></li>
+                  <li><a href="#" class="py-2 d-block">Politique de Confidentialité</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md">
+               <div class="ftco-footer-widget mb-4">
+                <h2 class="ftco-heading-2">Support Client</h2>
+                <ul class="list-unstyled">
+                  <li><a href="#" class="py-2 d-block">FAQ</a></li>
+                  <li><a href="#" class="py-2 d-block">Options de Paiement</a></li>
+                  <li><a href="#" class="py-2 d-block">Conseils de Réservation</a></li>
+                  <li><a href="#" class="py-2 d-block">Comment ça marche</a></li>
+                  <li><a href="#" class="py-2 d-block">Nous Contacter</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md">
+              <div class="ftco-footer-widget mb-4">
+                  <h2 class="ftco-heading-2">Une Question ?</h2>
+                  <div class="block-23 mb-3">
+                    <ul>
+                      <li><span class="icon icon-map-marker"></span><span class="text">123 Avenue Mohammed V, Casablanca, Maroc</span></li>
+                      <li><a href="#"><span class="icon icon-phone"></span><span class="text">+212 5 22 30 40 50</span></a></li>
+                      <li><a href="#"><span class="icon icon-envelope"></span><span class="text">info@cherkaoui-location.ma</span></a></li>
+                    </ul>
+                  </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-12 text-center">
+              <p>Copyright &copy; 2024 Tous droits réservés | Ce site a été conçu avec <i class="icon-heart color-danger" aria-hidden="true"></i> par <a href="#" target="_blank">Cherkaoui Location</a></p>
+            </div>
+          </div>
+        </div>
+      </footer>
+      
+      <!-- jQuery -->
+      <script src="{% static 'js/jquery.min.js' %}"></script>
+      <script src="{% static 'js/jquery-migrate-3.0.1.min.js' %}"></script>
+      <script src="{% static 'js/popper.min.js' %}"></script>
+      <script src="{% static 'js/bootstrap.min.js' %}"></script>
+      <script src="{% static 'js/jquery.easing.1.3.js' %}"></script>
+      <script src="{% static 'js/jquery.waypoints.min.js' %}"></script>
+      <script src="{% static 'js/jquery.stellar.min.js' %}"></script>
+      <script src="{% static 'js/owl.carousel.min.js' %}"></script>
+      <script src="{% static 'js/jquery.magnific-popup.min.js' %}"></script>
+      <script src="{% static 'js/aos.js' %}"></script>
+      <script src="{% static 'js/jquery.animateNumber.min.js' %}"></script>
+      <script src="{% static 'js/bootstrap-datepicker.js' %}"></script>
+      <script src="{% static 'js/jquery.timepicker.min.js' %}"></script>
+      <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
+      <script src="{% static 'js/google-map.js' %}"></script>
+      <script src="{% static 'js/main.js' %}"></script>
+      
+      <!-- Script pour corriger les dropdowns Bootstrap 4 -->
+      <script>
+        $(document).ready(function() {
+          // Corriger les dropdowns
+          $('.dropdown-toggle').dropdown();
+          
+          // Assurer que les animations fonctionnent
+          $('.ftco-animate').each(function() {
+            $(this).addClass('ftco-animated');
+          });
+          
+          // Corriger les toggles
+          $('[data-toggle="collapse"]').on('click', function() {
+            var target = $($(this).data('target'));
+            target.toggleClass('show');
+          });
+        });
+      </script>
+  </body>
+</html>

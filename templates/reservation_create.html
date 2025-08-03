@@ -1,0 +1,317 @@
+{% extends 'partials\base.html' %}
+{% load static %}
+{% block content %}
+    <section class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('{{ vehicle.main_image.url }}')" data-stellar-background-ratio="0.5">
+      <div class="overlay"></div>
+      <div class="container">
+        <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-start">
+          <div class="col-md-9 ftco-animate pb-5">
+          	<p class="breadcrumbs"><span class="mr-2"><a href="{% url 'home' %}">Home <i class="ion-ios-arrow-forward"></i></a></span> <span><a href="{% url 'cars' %}">Véhicules <i class="ion-ios-arrow-forward"></i></a></span> <span>Réservation <i class="ion-ios-arrow-forward"></i></span></p>
+            <h1 class="mb-3 bread">Réserver {{ vehicle.full_name }}</h1>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ftco-section bg-light">
+      <div class="container">
+        <div class="row">
+          <!-- Formulaire de réservation -->
+          <div class="col-lg-8">
+            <div class="card shadow-sm border-0" style="border-radius: 20px;">
+              <div class="card-header text-white" style="background: linear-gradient(135deg, #28a745, #20c997); border-radius: 20px 20px 0 0;">
+                <h5 class="mb-0"><i class="fas fa-calendar-check mr-2"></i>Détails de la réservation</h5>
+              </div>
+              <div class="card-body">
+                <form method="POST" id="reservationForm">
+                  {% csrf_token %}
+                  
+                  <!-- Informations du véhicule -->
+                  <div class="row mb-4">
+                    <div class="col-md-6">
+                      <img src="{{ vehicle.main_image.url }}" class="img-fluid rounded" alt="{{ vehicle.full_name }}" style="border-radius: 15px;">
+                    </div>
+                    <div class="col-md-6">
+                      <h5>{{ vehicle.full_name }}</h5>
+                      <p class="text-muted">{{ vehicle.brand.name }} - {{ vehicle.year }}</p>
+                      <div class="row">
+                        <div class="col-6">
+                          <small class="text-muted d-block">
+                            <i class="fas fa-gas-pump mr-1"></i>{{ vehicle.get_fuel_type_display }}
+                          </small>
+                        </div>
+                        <div class="col-6">
+                          <small class="text-muted d-block">
+                            <i class="fas fa-cog mr-1"></i>{{ vehicle.get_transmission_display }}
+                          </small>
+                        </div>
+                      </div>
+                      <div class="row mt-2">
+                        <div class="col-6">
+                          <small class="text-muted d-block">
+                            <i class="fas fa-users mr-1"></i>{{ vehicle.seats }} places
+                          </small>
+                        </div>
+                        <div class="col-6">
+                          <small class="text-muted d-block">
+                            <i class="fas fa-calendar mr-1"></i>{{ vehicle.year }}
+                          </small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Dates de réservation -->
+                  <div class="row mb-4">
+                    <div class="col-md-6">
+                      <label for="start_date" class="form-label">Date de début <span class="text-danger">*</span></label>
+                      <input type="date" name="start_date" id="start_date" class="form-control" 
+                             value="{{ start_date|date:'Y-m-d' }}" required style="border-radius: 20px;">
+                    </div>
+                    <div class="col-md-6">
+                      <label for="end_date" class="form-label">Date de fin <span class="text-danger">*</span></label>
+                      <input type="date" name="end_date" id="end_date" class="form-control" 
+                             value="{{ end_date|date:'Y-m-d' }}" required style="border-radius: 20px;">
+                    </div>
+                  </div>
+                  
+                  <!-- Lieux de prise et retour -->
+                  <div class="row mb-4">
+                    <div class="col-md-6">
+                      <label for="pickup_location" class="form-label">Lieu de prise</label>
+                      <select name="pickup_location" id="pickup_location" class="form-control" style="border-radius: 20px;">
+                        {% for location in locations %}
+                          <option value="{{ location }}">{{ location }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="return_location" class="form-label">Lieu de retour</label>
+                      <select name="return_location" id="return_location" class="form-control" style="border-radius: 20px;">
+                        {% for location in locations %}
+                          <option value="{{ location }}">{{ location }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+                  
+                  <!-- Options supplémentaires -->
+                  <div class="row mb-4">
+                    <div class="col-12">
+                      <h6 class="mb-3"><i class="fas fa-plus-circle mr-2"></i>Options supplémentaires</h6>
+                      <div class="row">
+                        <div class="col-md-6">
+                          <div class="custom-control custom-checkbox mb-3">
+                            <input type="checkbox" class="custom-control-input" id="insurance" name="insurance">
+                            <label class="custom-control-label" for="insurance">
+                              <strong>Assurance supplémentaire</strong><br>
+                              <small class="text-muted">50 MAD/jour - Couverture complète</small>
+                            </label>
+                          </div>
+                          <div class="custom-control custom-checkbox mb-3">
+                            <input type="checkbox" class="custom-control-input" id="gps" name="gps">
+                            <label class="custom-control-label" for="gps">
+                              <strong>GPS</strong><br>
+                              <small class="text-muted">30 MAD/jour - Navigation intégrée</small>
+                            </label>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="custom-control custom-checkbox mb-3">
+                            <input type="checkbox" class="custom-control-input" id="additional_driver" name="additional_driver">
+                            <label class="custom-control-label" for="additional_driver">
+                              <strong>Conducteur supplémentaire</strong><br>
+                              <small class="text-muted">100 MAD - Permis de conduire inclus</small>
+                            </label>
+                          </div>
+                          <div class="custom-control custom-checkbox mb-3">
+                            <input type="checkbox" class="custom-control-input" id="child_seat" name="child_seat">
+                            <label class="custom-control-label" for="child_seat">
+                              <strong>Siège enfant</strong><br>
+                              <small class="text-muted">25 MAD/jour - Sécurité enfants</small>
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Informations personnelles -->
+                  <div class="row mb-4">
+                    <div class="col-md-6">
+                      <label for="driver_license" class="form-label">Numéro de permis de conduire</label>
+                      <input type="text" name="driver_license" id="driver_license" class="form-control" 
+                             placeholder="Votre numéro de permis" style="border-radius: 20px;">
+                    </div>
+                    <div class="col-md-6">
+                      <label for="phone_number" class="form-label">Numéro de téléphone</label>
+                      <input type="tel" name="phone_number" id="phone_number" class="form-control" 
+                             placeholder="Votre numéro de téléphone" style="border-radius: 20px;">
+                    </div>
+                  </div>
+                  
+                  <div class="row mb-4">
+                    <div class="col-12">
+                      <label for="special_requests" class="form-label">Demandes spéciales</label>
+                      <textarea name="special_requests" id="special_requests" class="form-control" 
+                                rows="3" placeholder="Précisez vos demandes spéciales..." style="border-radius: 20px;"></textarea>
+                    </div>
+                  </div>
+                  
+                  <div class="text-center">
+                    <button type="submit" class="btn btn-lg" style="background: linear-gradient(135deg, #28a745, #20c997); border: none; border-radius: 20px; color: white; padding: 12px 40px;">
+                      <i class="fas fa-check mr-2"></i>Confirmer la réservation
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Résumé et calcul du prix -->
+          <div class="col-lg-4">
+            <div class="card shadow-sm border-0" style="border-radius: 20px;">
+              <div class="card-header text-white" style="background: linear-gradient(135deg, #28a745, #20c997); border-radius: 20px 20px 0 0;">
+                <h5 class="mb-0"><i class="fas fa-calculator mr-2"></i>Résumé et prix</h5>
+              </div>
+              <div class="card-body">
+                <div id="priceSummary">
+                  <div class="text-center py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                    <p class="mt-2 text-muted">Calcul du prix en cours...</p>
+                  </div>
+                </div>
+                
+                <hr>
+                
+                <div class="alert alert-info" style="border-radius: 15px;">
+                  <h6><i class="fas fa-info-circle mr-2"></i>Informations importantes</h6>
+                  <ul class="mb-0 small">
+                    <li>Paiement sécurisé par carte bancaire</li>
+                    <li>Annulation gratuite jusqu'à 24h avant</li>
+                    <li>Kilométrage illimité inclus</li>
+                    <li>Assurance de base incluse</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- JavaScript pour le calcul en temps réel -->
+    <script>
+      $(document).ready(function() {
+        function calculatePrice() {
+          const startDate = $('#start_date').val();
+          const endDate = $('#end_date').val();
+          const vehicleId = {{ vehicle.id }};
+          
+          // Options
+          const insurance = $('#insurance').is(':checked');
+          const gps = $('#gps').is(':checked');
+          const additionalDriver = $('#additional_driver').is(':checked');
+          const childSeat = $('#child_seat').is(':checked');
+          
+          if (!startDate || !endDate) {
+            return;
+          }
+          
+          $.ajax({
+            url: '{% url "calculate_price" %}',
+            method: 'POST',
+            data: JSON.stringify({
+              vehicle_id: vehicleId,
+              start_date: startDate,
+              end_date: endDate,
+              insurance: insurance,
+              gps: gps,
+              additional_driver: additionalDriver,
+              child_seat: childSeat
+            }),
+            contentType: 'application/json',
+            success: function(response) {
+              if (response.success) {
+                const html = `
+                  <div class="price-breakdown">
+                    <div class="row mb-3">
+                      <div class="col-8">Prix journalier</div>
+                      <div class="col-4 text-right">${response.daily_rate} MAD</div>
+                    </div>
+                    <div class="row mb-3">
+                      <div class="col-8">Durée (${response.total_days} jour(s))</div>
+                      <div class="col-4 text-right">${response.total_days} × ${response.daily_rate} MAD</div>
+                    </div>
+                    ${response.options_total > 0 ? `
+                      <div class="row mb-3">
+                        <div class="col-8">Options supplémentaires</div>
+                        <div class="col-4 text-right">${response.options_total} MAD</div>
+                      </div>
+                    ` : ''}
+                    <hr>
+                    <div class="row mb-3">
+                      <div class="col-8"><strong>Sous-total</strong></div>
+                      <div class="col-4 text-right"><strong>${response.subtotal} MAD</strong></div>
+                    </div>
+                    <div class="row mb-3">
+                      <div class="col-8">Taxe (20%)</div>
+                      <div class="col-4 text-right">${response.tax_amount} MAD</div>
+                    </div>
+                    <hr>
+                    <div class="row mb-3">
+                      <div class="col-8"><strong class="text-success">Total</strong></div>
+                      <div class="col-4 text-right"><strong class="text-success h5">${response.total_amount} MAD</strong></div>
+                    </div>
+                  </div>
+                `;
+                $('#priceSummary').html(html);
+              }
+            },
+            error: function() {
+              $('#priceSummary').html(`
+                <div class="alert alert-danger" style="border-radius: 15px;">
+                  <i class="fas fa-exclamation-triangle mr-2"></i>
+                  Erreur lors du calcul du prix
+                </div>
+              `);
+            }
+          });
+        }
+        
+        // Calculer le prix quand les dates changent
+        $('#start_date, #end_date').on('change', calculatePrice);
+        
+        // Calculer le prix quand les options changent
+        $('#insurance, #gps, #additional_driver, #child_seat').on('change', calculatePrice);
+        
+        // Calculer le prix au chargement
+        calculatePrice();
+      });
+    </script>
+    
+    <!-- Styles personnalisés -->
+    <style>
+      .custom-control-input:checked ~ .custom-control-label::before {
+        background-color: #28a745;
+        border-color: #28a745;
+      }
+      
+      .custom-control-input:focus ~ .custom-control-label::before {
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+      }
+      
+      .price-breakdown {
+        font-size: 0.9rem;
+      }
+      
+      .price-breakdown .row {
+        margin-bottom: 0.5rem;
+      }
+      
+      .form-control:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
+      }
+    </style>
+{% endblock content %} 
